@@ -43,3 +43,15 @@ jobs:
           push: true
           tags: |
             ${{ steps.login-ecr.outputs.registry }}/devops-tools:chatbot
+
+# 要 build 之前去 devops-management account 設定 action-role-c252f17 的 trust policy 
+# "ForAnyValue:StringLike": {
+#   "token.actions.githubusercontent.com:sub": [
+#       "repo:PIXONE-SP@270524328/*",
+#       "repo:PIXONE-GAME/devops-gamedb-manage:*",
+#       "repo:PIXONE-GAME@290331653/*",
+#       "repo:PIXONE-GAME/*",
+#       "repo:PIXONE-SP/*",
+#       "repo:hellosonans@157456623/*" -> 加這行
+#   ]
+# }

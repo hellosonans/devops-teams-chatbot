@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: teams-chatbot
+  namespace: semaphore
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::636766102994:role/devops-chatbot
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: teams-chatbot
+  namespace: semaphore
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: teams-chatbot
+  template:
+    metadata:
+      labels:
+        app: teams-chatbot
+    spec:
+      serviceAccountName: teams-chatbot
+      nodeSelector:
+        kubernetes.io/arch: arm64
+      containers:
+        - name: teams-chatbot
+          image: 636766102994.dkr.ecr.ap-northeast-1.amazonaws.com/devops-tools:chatbot
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3978
+              protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: teams-chatbot
+  namespace: semaphore
+spec:
+  selector:
+    app: teams-chatbot
+  ports:
+    - protocol: TCP
+      port: 3978
+      targetPort: 3978
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: teams-chatbot
+  namespace: semaphore
+spec:
+  parentRefs:
+    - name: http-gateway
+      namespace: gateway
+  hostnames:
+    - dbot.sevenone.online
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: teams-chatbot
+          port: 3978
