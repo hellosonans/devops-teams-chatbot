@@ -1,4 +1,4 @@
-name: Build and push to Amazon ECR
+name: Build and push to Amazon ECR 
 
 on:
   push:
