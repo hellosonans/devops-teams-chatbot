@@ -1,4 +1,4 @@
-name: Build and push to Amazon ECR 
+name: Build and push to Amazon ECR
 
 on:
   push:
@@ -37,7 +37,7 @@ jobs:
       - name: Build and push image
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ./python
           file: ./python/Dockerfile
           platforms: linux/arm64
           push: true
